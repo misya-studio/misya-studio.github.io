@@ -56,9 +56,10 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Prepare SPA fallback and custom domain
+      - name: Prepare /admin route and custom domain
         run: |
-          cp dist/index.html dist/404.html
+          mkdir -p dist/admin
+          cp dist/index.html dist/admin/index.html
           if [ -f CNAME ] && [ ! -f dist/CNAME ]; then
             cp CNAME dist/CNAME
           fi
