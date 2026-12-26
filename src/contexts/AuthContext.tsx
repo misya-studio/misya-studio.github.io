@@ -1,11 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   User,
@@ -19,7 +21,10 @@ interface AuthContextValue {
   authLoading: boolean;
   isAdmin: boolean;
   emailVerified: boolean;
+  authRedirectError: unknown | null;
+  clearAuthRedirectError: () => void;
   loginWithGoogle: () => Promise<void>;
+  loginWithGoogleRedirect: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   registerWithEmail: (name: string, email: string, password: string) => Promise<void>;
   sendResetPassword: (email: string) => Promise<void>;
@@ -34,9 +39,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [authRedirectError, setAuthRedirectError] = useState<unknown | null>(null);
 
   useEffect(() => {
     testConnection();
+    getRedirectResult(auth).catch((err) => {
+      console.error('Google redirect sign-in error:', err);
+      setAuthRedirectError(err);
+    });
   }, []);
 
   const resolveAdminStatus = useCallback(async (firebaseUser: User | null) => {
@@ -68,7 +78,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [resolveAdminStatus]);
 
   const loginWithGoogle = useCallback(async () => {
+    setAuthRedirectError(null);
     await signInWithPopup(auth, googleProvider);
+  }, []);
+
+  const loginWithGoogleRedirect = useCallback(async () => {
+    setAuthRedirectError(null);
+    await signInWithRedirect(auth, googleProvider);
   }, []);
 
   const loginWithEmail = useCallback(async (email: string, password: string) => {
@@ -121,7 +137,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         authLoading,
         isAdmin,
         emailVerified: Boolean(user?.emailVerified),
+        authRedirectError,
+        clearAuthRedirectError: () => setAuthRedirectError(null),
         loginWithGoogle,
+        loginWithGoogleRedirect,
         loginWithEmail,
         registerWithEmail,
         sendResetPassword,

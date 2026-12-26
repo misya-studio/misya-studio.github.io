@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, Lock, Mail, User as UserIcon, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BrandLogo } from './BrandLogo';
@@ -15,9 +15,21 @@ interface AuthModalProps {
 
 type AuthTab = 'login' | 'register' | 'reset';
 
+function isInIframe(): boolean {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function getAuthErrorCode(err: unknown): string {
+  return err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+}
+
 function mapAuthError(err: unknown): string {
-  const code =
-    err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+  const code = getAuthErrorCode(err);
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
@@ -29,16 +41,24 @@ function mapAuthError(err: unknown): string {
       return 'Kata sandi minimal 6 karakter.';
     case 'auth/invalid-email':
       return 'Format alamat email belum benar.';
+    case 'auth/unauthorized-domain':
+      return `Domain "${host}" belum diizinkan untuk login Google. Tambahkan "${host}" di Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/popup-closed-by-user':
-      return 'Jendela login Google ditutup sebelum selesai.';
+      return `Jendela login Google tertutup sebelum selesai. Jika tertutup otomatis, pastikan domain "${host}" sudah ada di Authorized domains Firebase atau coba login mode Redirect di bawah.`;
+    case 'auth/cancelled-popup-request':
+      return 'Permintaan popup login sebelumnya dibatalkan. Silakan klik sekali lagi.';
     case 'auth/popup-blocked':
-      return 'Browser memblokir popup login. Izinkan popup lalu coba lagi.';
+      return 'Browser memblokir popup login. Izinkan popup atau coba login mode Redirect di bawah.';
+    case 'auth/web-storage-unsupported':
+      return 'Browser memblokir penyimpanan/cookie pihak ketiga. Coba buka di Chrome/Safari biasa tanpa mode samaran.';
     case 'auth/operation-not-allowed':
-      return 'Metode login Email/Password belum diaktifkan oleh admin di Firebase Console. Sementara silakan masuk dengan Google.';
+      return 'Metode login ini belum diaktifkan di Firebase Console → Authentication → Sign-in method.';
     case 'auth/too-many-requests':
       return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
     default:
-      return 'Belum berhasil masuk. Periksa koneksi internet lalu coba lagi.';
+      return code
+        ? `Belum berhasil masuk (${code}). Periksa pengaturan Firebase atau koneksi internet.`
+        : 'Belum berhasil masuk. Periksa koneksi internet lalu coba lagi.';
   }
 }
 
@@ -51,7 +71,15 @@ export function AuthModal({
   defaultTab = 'login',
   variant = 'modal',
 }: AuthModalProps) {
-  const { loginWithGoogle, loginWithEmail, registerWithEmail, sendResetPassword } = useAuth();
+  const {
+    loginWithGoogle,
+    loginWithGoogleRedirect,
+    loginWithEmail,
+    registerWithEmail,
+    sendResetPassword,
+    authRedirectError,
+    clearAuthRedirectError,
+  } = useAuth();
   const [tab, setTab] = useState<AuthTab>(defaultTab);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -59,18 +87,52 @@ export function AuthModal({
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
+  const [showRedirectFallback, setShowRedirectFallback] = useState(false);
   const isScreen = variant === 'screen';
+
+  useEffect(() => {
+    if (authRedirectError) {
+      setErrorMsg(mapAuthError(authRedirectError));
+      clearAuthRedirectError();
+    }
+  }, [authRedirectError, clearAuthRedirectError]);
 
   const handleGoogle = async () => {
     setErrorMsg('');
     setInfoMsg('');
+    setShowRedirectFallback(false);
     setBusy(true);
     try {
       await loginWithGoogle();
       onClose?.();
     } catch (err) {
+      console.error('Google popup sign-in error:', err);
+      const code = getAuthErrorCode(err);
+      if (
+        !isInIframe() &&
+        (code === 'auth/popup-closed-by-user' ||
+          code === 'auth/popup-blocked' ||
+          code === 'auth/cancelled-popup-request' ||
+          code === 'auth/internal-error')
+      ) {
+        setShowRedirectFallback(true);
+      }
       setErrorMsg(mapAuthError(err));
     } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleGoogleRedirect = async () => {
+    setErrorMsg('');
+    setInfoMsg('Mengarahkan ke halaman login Google...');
+    setBusy(true);
+    try {
+      await loginWithGoogleRedirect();
+    } catch (err) {
+      console.error('Google redirect start error:', err);
+      setInfoMsg('');
+      setErrorMsg(mapAuthError(err));
       setBusy(false);
     }
   };
@@ -186,6 +248,17 @@ export function AuthModal({
               )}
               Lanjutkan dengan Google
             </button>
+
+            {showRedirectFallback && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleGoogleRedirect}
+                className="w-full py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-semibold text-xs cursor-pointer disabled:opacity-60"
+              >
+                Popup tertutup otomatis? Coba login tanpa popup (Redirect)
+              </button>
+            )}
 
             <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-400">
               <div className="flex-1 h-px bg-slate-200" />
