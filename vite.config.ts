@@ -12,6 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         selfDestroying: true,
+        injectRegister: null,
         registerType: 'autoUpdate',
         includeAssets: [
           'favicon.png',
