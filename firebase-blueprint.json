@@ -1,0 +1,415 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator marker document. Existence of a document keyed by UID grants admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified administrator email address.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin record was created."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "PortalApp": {
+      "title": "PortalApp",
+      "description": "Application card and destination link managed by admin on the Rintik Lab master landing page.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document identifier matching app slug.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "order": {
+          "type": "integer",
+          "description": "Display order on the master landing page (0 to 100)."
+        },
+        "slotLabel": {
+          "type": "string",
+          "description": "Short label such as Aplikasi 01.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "description": "Main application title.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Short scope description such as Matematika, Membaca & Iqro.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Concise summary shown on the landing page card.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 6 short feature bullet points displayed inside the card."
+        },
+        "ageLabel": {
+          "type": "string",
+          "description": "Target age range such as TK A – SD 1.",
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "description": "Release status controlling button behavior.",
+          "enum": ["live", "beta", "coming_soon"]
+        },
+        "buttonLabel": {
+          "type": "string",
+          "description": "Label shown on the card action button.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "targetUrl": {
+          "type": "string",
+          "description": "Destination URL (https://, http://, or relative /path). Empty string allowed when coming soon.",
+          "maxLength": 500,
+          "pattern": "^$|^https?://[^\\s]+$|^/[^\\s]*$|^#[a-zA-Z0-9_\\-]+$"
+        },
+        "openInNewTab": {
+          "type": "boolean",
+          "description": "Whether external link opens in a new browser tab."
+        },
+        "theme": {
+          "type": "string",
+          "description": "Subtle color accent for the app card.",
+          "enum": ["sky", "indigo", "emerald", "amber", "teal", "rose"]
+        },
+        "imageKey": {
+          "type": "string",
+          "description": "Visual illustration preset used on the app card.",
+          "enum": ["dasar", "english", "logic", "emotion", "reading", "iqro", "custom"]
+        },
+        "customImageUrl": {
+          "type": "string",
+          "description": "Optional custom image URL when imageKey is custom.",
+          "maxLength": 500,
+          "pattern": "^$|^https?://[^\\s]+$|^/[^\\s]*$"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Controls public visibility on the master landing page."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Admin UID that last saved this app record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "id",
+        "order",
+        "slotLabel",
+        "title",
+        "subtitle",
+        "description",
+        "highlights",
+        "ageLabel",
+        "status",
+        "buttonLabel",
+        "targetUrl",
+        "openInNewTab",
+        "theme",
+        "imageKey",
+        "isPublic",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "PortalConfig": {
+      "title": "PortalConfig",
+      "description": "Global link and contact settings for the Rintik Lab master landing page.",
+      "type": "object",
+      "properties": {
+        "heroCtaLabel": {
+          "type": "string",
+          "description": "Primary hero button label.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "heroCtaUrl": {
+          "type": "string",
+          "description": "Destination URL or anchor for the primary hero button.",
+          "maxLength": 500,
+          "pattern": "^$|^https?://[^\\s]+$|^/[^\\s]*$|^#[a-zA-Z0-9_\\-]+$"
+        },
+        "whatsappUrl": {
+          "type": "string",
+          "description": "Optional WhatsApp contact URL shown in the footer.",
+          "maxLength": 500,
+          "pattern": "^$|^https?://[^\\s]+$|^/[^\\s]*$"
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Optional public contact email address.",
+          "maxLength": 120
+        },
+        "instagramUrl": {
+          "type": "string",
+          "description": "Optional Instagram profile URL.",
+          "maxLength": 500,
+          "pattern": "^$|^https?://[^\\s]+$|^/[^\\s]*$"
+        },
+        "footerNote": {
+          "type": "string",
+          "description": "Short descriptive line shown in the footer.",
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Admin UID that last saved the configuration.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "heroCtaLabel",
+        "heroCtaUrl",
+        "whatsappUrl",
+        "contactEmail",
+        "instagramUrl",
+        "footerNote",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Existing private user profile collection preserved for compatibility.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "subscriptionStatus": {
+          "type": "string",
+          "enum": ["free", "active", "revoked"]
+        },
+        "subscriptionPlan": {
+          "type": "string",
+          "enum": ["free", "monthly", "yearly", "lifetime"]
+        },
+        "subscriptionExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "maxDevices": {
+          "type": "integer"
+        },
+        "maxChildren": {
+          "type": "integer"
+        },
+        "progressData": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "subscriptionStatus",
+        "subscriptionPlan",
+        "subscriptionExpiresAt",
+        "maxDevices",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeviceSlot": {
+      "title": "DeviceSlot",
+      "description": "Existing device slot subcollection preserved for compatibility.",
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["deviceId", "ownerId", "label", "createdAt", "lastActiveAt"]
+    },
+    "ChildProfile": {
+      "title": "ChildProfile",
+      "description": "Existing child profile subcollection preserved for compatibility.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarColor": {
+          "type": "string",
+          "enum": ["sky", "emerald", "amber", "rose", "violet", "teal"]
+        },
+        "activeTrack": {
+          "type": "string",
+          "enum": ["tka", "tkb", "sd1"]
+        },
+        "progressData": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "nickname", "avatarColor", "activeTrack", "progressData", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Existing global settings document preserved for compatibility.",
+      "type": "object",
+      "properties": {
+        "defaultMaxDevices": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["defaultMaxDevices", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/portal_apps/{appId}": {
+      "schema": { "$ref": "#/entities/PortalApp" },
+      "description": "Publicly readable list of Rintik Lab ecosystem apps and destination links; writes restricted strictly to verified admins."
+    },
+    "/portal_config/{configId}": {
+      "schema": { "$ref": "#/entities/PortalConfig" },
+      "description": "Publicly readable global landing page links and contact info (doc 'main'); writes restricted strictly to verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Protected registry of administrator UIDs. Only admins or matching owner can read; client writes disallowed."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Preserved private user profiles collection."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/DeviceSlot" },
+      "description": "Preserved device slots subcollection."
+    },
+    "/users/{userId}/children/{childId}": {
+      "schema": { "$ref": "#/entities/ChildProfile" },
+      "description": "Preserved child profiles subcollection."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Preserved global app settings document."
+    }
+  }
+}

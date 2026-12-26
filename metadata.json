@@ -1,0 +1,8 @@
+{
+  "name": "Rintik Lab Landing Page",
+  "description": "Aplikasi belajar matematika interaktif untuk anak TK A, TK B, dan SD Kelas 1 dengan jalur belajar bertahap, latihan visual, dan suara ceria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

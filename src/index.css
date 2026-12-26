@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.font-arabic {
+  font-family: "Amiri", "Scheherazade New", "Traditional Arabic", "Noto Naskh Arabic", serif;
+  line-height: 1.95;
+}
+
+/* Tactile Duolingo / LingoDeer push feel */
+.btn-tactile {
+  transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, border-color 140ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+/* Gentle pop-in for feedback dock & mascot */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 3.2s ease-in-out infinite;
+}
+
+@keyframes hopBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-hop {
+  animation: hopBounce 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes shakeGentle {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-shake {
+  animation: shakeGentle 240ms ease-in-out;
+}
+
+@keyframes confettiFall {
+  0% {
+    opacity: 1;
+    transform: translateY(-20px) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(220px) rotate(420deg) scale(0.8);
+  }
+}
+
+.animate-confetti {
+  animation: confettiFall 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-gentle,
+  .animate-pop-in,
+  .animate-hop,
+  .animate-shake,
+  .animate-confetti {
+    animation: none !important;
+  }
+  .btn-tactile:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Disable accidental pull-to-refresh on phones while keeping normal scrolling smooth */
+@media (max-width: 1023px) {
+  html {
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* Lock accidental zoom and pull-to-refresh when launched as an installed mobile/desktop app */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  html {
+    touch-action: pan-x pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+html.is-standalone-pwa {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+}
+
+html.is-standalone-pwa body {
+  overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+  html.is-standalone-pwa input,
+  html.is-standalone-pwa select,
+  html.is-standalone-pwa textarea {
+    font-size: 16px !important;
+  }
+}
