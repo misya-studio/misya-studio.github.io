@@ -3,11 +3,29 @@
 @theme {
   --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Rintik Lab Mascot Family Palette */
+  --color-rintik-sky: #EAF7F8;
+  --color-rintik-cloud: #DDF2F4;
+  --color-rintik-cream: #FFFBF0;
+  --color-rintik-ink: #243B4C;
+  --color-rintik-muted: #4C6476;
+  --color-fondasi: #E46932;
+  --color-fondasi-dark: #B54D1F;
+  --color-fondasi-soft: #FFF1E7;
+  --color-inggris: #3563B8;
+  --color-inggris-dark: #25488A;
+  --color-inggris-soft: #EEF4FF;
+  --color-nalar: #3E914C;
+  --color-nalar-dark: #2C6C37;
+  --color-nalar-soft: #EEF8EE;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    background-color: #EAF7F8;
+    color: #243B4C;
   }
 
   h1, h2, h3, .font-display {
@@ -28,7 +46,16 @@
   line-height: 1.95;
 }
 
-/* Tactile Duolingo / LingoDeer push feel */
+/* Soft storybook cloud backdrop used on hero & gentle accents */
+.bg-storybook-sky {
+  background-color: #EAF7F8;
+  background-image:
+    radial-gradient(ellipse 34% 26% at 10% 18%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 32% 24% at 92% 14%, rgba(255, 246, 206, 0.65) 0%, rgba(255, 246, 206, 0) 72%),
+    radial-gradient(ellipse 28% 22% at 86% 88%, rgba(220, 244, 224, 0.55) 0%, rgba(220, 244, 224, 0) 72%);
+}
+
+/* Tactile playful push feel */
 .btn-tactile {
   transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, border-color 140ms ease;
 }
@@ -79,43 +106,10 @@
   animation: hopBounce 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes shakeGentle {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-6px);
-  }
-  75% {
-    transform: translateX(6px);
-  }
-}
-
-.animate-shake {
-  animation: shakeGentle 240ms ease-in-out;
-}
-
-@keyframes confettiFall {
-  0% {
-    opacity: 1;
-    transform: translateY(-20px) rotate(0deg) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(220px) rotate(420deg) scale(0.8);
-  }
-}
-
-.animate-confetti {
-  animation: confettiFall 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-float-gentle,
   .animate-pop-in,
-  .animate-hop,
-  .animate-shake,
-  .animate-confetti {
+  .animate-hop {
     animation: none !important;
   }
   .btn-tactile:active:not(:disabled) {
@@ -123,14 +117,12 @@
   }
 }
 
-/* Disable accidental pull-to-refresh on phones while keeping normal scrolling smooth */
 @media (max-width: 1023px) {
   html {
     overscroll-behavior-y: contain;
   }
 }
 
-/* Lock accidental zoom and pull-to-refresh when launched as an installed mobile/desktop app */
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
   html {
     touch-action: pan-x pan-y;
@@ -149,24 +141,5 @@
     textarea {
       font-size: 16px !important;
     }
-  }
-}
-
-html.is-standalone-pwa {
-  touch-action: pan-x pan-y;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  overscroll-behavior-y: contain;
-}
-
-html.is-standalone-pwa body {
-  overflow-x: clip;
-}
-
-@media (max-width: 767px) {
-  html.is-standalone-pwa input,
-  html.is-standalone-pwa select,
-  html.is-standalone-pwa textarea {
-    font-size: 16px !important;
   }
 }

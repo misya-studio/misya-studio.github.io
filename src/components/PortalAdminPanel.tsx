@@ -4,6 +4,7 @@ import {
   Check,
   Database,
   ExternalLink,
+  Eye,
   Loader2,
   LogOut,
   Plus,
@@ -15,6 +16,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import {
   DEFAULT_PORTAL_APPS,
+  getAppPagePath,
   IMAGE_KEY_OPTIONS,
   STATUS_LABELS,
   THEME_OPTIONS,
@@ -36,6 +38,7 @@ import { BrandLogo } from './BrandLogo';
 
 interface PortalAdminPanelProps {
   onBack: () => void;
+  onPreviewApp?: (appId: string, path: string) => void;
   onDataChanged: () => void;
   onOpenLegal: (mode: 'privacy' | 'terms') => void;
 }
@@ -44,6 +47,7 @@ type AdminTab = 'apps' | 'config';
 
 export function PortalAdminPanel({
   onBack,
+  onPreviewApp,
   onDataChanged,
   onOpenLegal,
 }: PortalAdminPanelProps) {
@@ -262,8 +266,8 @@ export function PortalAdminPanel({
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F6F9FC] flex items-center justify-center p-6">
-        <Loader2 className="w-7 h-7 animate-spin text-sky-600" />
+      <div className="min-h-screen bg-[#EAF7F8] flex items-center justify-center p-6">
+        <Loader2 className="w-7 h-7 animate-spin text-[#2E5CB3]" />
       </div>
     );
   }
@@ -282,7 +286,7 @@ export function PortalAdminPanel({
 
   if (!emailVerified) {
     return (
-      <div className="min-h-screen bg-[#F6F9FC] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#EAF7F8] flex flex-col items-center justify-center p-4">
         <BrandLogo variant="stacked" size="md" className="mb-5" />
         <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full space-y-4 text-center">
           <h1 className="font-display font-bold text-2xl text-slate-900">
@@ -336,7 +340,7 @@ export function PortalAdminPanel({
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#F6F9FC] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#EAF7F8] flex flex-col items-center justify-center p-4">
         <BrandLogo variant="stacked" size="md" className="mb-5" />
         <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full space-y-4 text-center">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -371,9 +375,9 @@ export function PortalAdminPanel({
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F9FC] text-slate-800 flex flex-col">
+    <div className="min-h-screen bg-[#EAF7F8] text-[#243B4C] flex flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
+      <header className="sticky top-0 z-30 bg-white border-b-2 border-[#D4ECEF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -523,33 +527,54 @@ export function PortalAdminPanel({
             {apps.map((app) => {
               const isSaving = savingId === app.id;
               const trimmedUrl = app.targetUrl.trim();
+              const pagePath = getAppPagePath(app);
               return (
                 <section
                   key={app.id}
-                  className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4"
+                  className="bg-white border-2 border-[#D4ECEF] rounded-3xl p-5 sm:p-6 space-y-4"
                 >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#E6F2F4]">
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-500 flex flex-wrap items-center gap-x-2">
-                        <span className="text-sky-700">{app.slotLabel}</span>
+                      <div className="text-xs font-semibold text-[#557082] flex flex-wrap items-center gap-x-2">
+                        <span className="text-[#2E5CB3] font-bold">{app.slotLabel}</span>
                         <span aria-hidden="true">·</span>
                         <span>Urutan {app.order}</span>
                         <span aria-hidden="true">·</span>
+                        <span>Halaman: {pagePath}</span>
+                        <span aria-hidden="true">·</span>
                         <span>{app.isPublic ? 'Tampil di Landing' : 'Tersembunyi'}</span>
                       </div>
-                      <h2 className="font-display font-bold text-xl text-slate-900 truncate">
+                      <h2 className="font-display font-bold text-xl text-[#243B4C] truncate">
                         {app.title}
                       </h2>
-                      <p className="text-xs text-slate-500 truncate">{app.subtitle}</p>
+                      <p className="text-xs text-[#557082] truncate">{app.subtitle}</p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {onPreviewApp ? (
+                        <button
+                          type="button"
+                          onClick={() => onPreviewApp(app.id, pagePath)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAF7F8] hover:bg-[#D8EFF2] border border-[#BFE2E7] text-xs font-bold text-[#243B4C] cursor-pointer whitespace-nowrap"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Lihat Halaman
+                        </button>
+                      ) : (
+                        <a
+                          href={pagePath}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EAF7F8] hover:bg-[#D8EFF2] border border-[#BFE2E7] text-xs font-bold text-[#243B4C] whitespace-nowrap"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Lihat Halaman
+                        </a>
+                      )}
                       {trimmedUrl && (
                         <a
                           href={trimmedUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFFBF0] border border-[#D4ECEF] text-xs font-semibold text-[#4C6476] whitespace-nowrap"
                         >
                           Tes Link
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -558,7 +583,7 @@ export function PortalAdminPanel({
                       <button
                         type="button"
                         onClick={() => openEditor(app)}
-                        className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer whitespace-nowrap"
+                        className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#FFFBF0] border border-[#D4ECEF] text-xs font-bold text-[#243B4C] cursor-pointer whitespace-nowrap"
                       >
                         Edit Detail
                       </button>

@@ -56,10 +56,12 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Prepare /admin route and custom domain
+      - name: Prepare app routes and custom domain
         run: |
-          mkdir -p dist/admin
-          cp dist/index.html dist/admin/index.html
+          for route in admin fondasi inggris nalar-rasa; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
           if [ -f CNAME ] && [ ! -f dist/CNAME ]; then
             cp CNAME dist/CNAME
           fi

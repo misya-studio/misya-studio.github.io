@@ -55,10 +55,16 @@ function mapAuthError(err: unknown): string {
       return 'Metode login ini belum diaktifkan di Firebase Console → Authentication → Sign-in method.';
     case 'auth/too-many-requests':
       return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
-    default:
-      return code
-        ? `Belum berhasil masuk (${code}). Periksa pengaturan Firebase atau koneksi internet.`
-        : 'Belum berhasil masuk. Periksa koneksi internet lalu coba lagi.';
+    default: {
+      const rawMsg =
+        err instanceof Error && err.message ? err.message.slice(0, 140) : '';
+      if (code) {
+        return `Belum berhasil masuk (${code}) di domain "${host}". ${rawMsg || 'Periksa pengaturan Firebase atau koneksi internet.'}`;
+      }
+      return rawMsg
+        ? `Belum berhasil masuk di "${host}": ${rawMsg}`
+        : `Belum berhasil masuk di "${host}". Periksa koneksi internet lalu coba lagi.`;
+    }
   }
 }
 
