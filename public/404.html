@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Rintik Lab — Mengalihkan ke Beranda</title>
+    <meta http-equiv="refresh" content="0; url=/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #eaf7f8;
+        color: #243b4c;
+        font-family: system-ui, -apple-system, sans-serif;
+        text-align: center;
+      }
+      a {
+        color: #2e5cb3;
+        font-weight: 700;
+        text-decoration: none;
+      }
+    </style>
+    <script>
+      (function () {
+        var path = (window.location.pathname || '').replace(/\/+$/, '').toLowerCase();
+        if (path === '/admin') {
+          window.location.replace('/#admin');
+          return;
+        }
+        window.location.replace('/');
+      })();
+    </script>
+  </head>
+  <body>
+    <p>
+      Halaman tidak ditemukan. Mengalihkan kembali ke
+      <a href="/">rintiklab.my.id</a>...
+    </p>
+  </body>
+</html>
